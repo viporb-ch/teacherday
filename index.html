@@ -793,14 +793,31 @@
     .level-pill {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
+      padding: 4px 9px;
       border-radius: 7px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(15, 27, 51, 0.13);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(15, 27, 51, 0.14);
       color: var(--text-primary);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      white-space: nowrap;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
+      max-width: 225px;
+    }
+
+    .sort-order-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--navy-100);
+      border: 1px solid #C8D6F0;
+      color: var(--navy-900);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
     .school-primary {
@@ -1297,13 +1314,15 @@
       align-items: center;
       gap: 1.5mm;
       padding: 0.8mm 3mm;
-      border-radius: 999px;
+      border-radius: 2.5mm;
       background: #FFFFFF;
       border: 0.45mm solid var(--stk-accent, #162544);
       color: var(--stk-text, #162544);
       font-family: var(--font-display);
-      font-size: 9pt;
+      font-size: 8.6pt;
       font-weight: 700;
+      line-height: 1.25;
+      max-width: 100%;
     }
 
     .stk-name-wrap {
@@ -1805,13 +1824,17 @@
           </div>
 
           <div class="toolbar-bottom">
-            <div style="font-size:0.84rem;color:var(--text-secondary);">
-              ℹ️ หน้านี้เป็นระบบแสดงผลแบบอ่านอย่างเดียว ไม่สามารถแก้ไขหรือลบข้อมูลต้นฉบับได้
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:0.83rem;color:var(--text-secondary);">
+              <span class="sort-order-pill" title="1. รางวัลครูดีศรีแม่ทะ → 2. ระดับประเทศ → 3. ระดับภาค/เขตตรวจราชการ → 4. ระดับจังหวัด/กลุ่มจังหวัด → 5. ระดับสำนักงานเขตพื้นที่การศึกษา/หน่วยงานต้นสังกัด → 6. ระดับอำเภอ → 7. กลุ่มเครือข่ายสถานศึกษา → 8. วิทยฐานะชำนาญการ → 9. วิทยฐานะชำนาญการพิเศษ → 10. อื่นๆ / ไม่กำหนดระดับ">
+                ↕️ เรียงลำดับตามระดับของรางวัล (ลำดับ 1–10)
+              </span>
+              <span>🔒 แสดงผลแบบอ่านอย่างเดียว</span>
             </div>
             <div class="view-controls">
               <div class="segmented" role="group" aria-label="รูปแบบการแสดงผล">
                 <button type="button" class="seg-btn active" data-view="table">ตาราง</button>
-                <button type="button" class="seg-btn" data-view="grouped">จัดกลุ่ม</button>
+                <button type="button" class="seg-btn" data-view="grouped-level">จัดกลุ่มตามระดับ</button>
+                <button type="button" class="seg-btn" data-view="grouped-category">จัดกลุ่มตามประเภท</button>
                 <button type="button" class="seg-btn" data-view="cards">การ์ด</button>
               </div>
               <select id="pageSizeSelect" class="filter-select" style="width:auto;height:34px;font-size:0.82rem;padding:0 10px;" aria-label="จำนวนรายการต่อหน้า">
@@ -1884,11 +1907,16 @@
             </select>
           </div>
 
-          <div class="form-group full" style="gap:8px;margin-top:4px;">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;">
-              <input type="checkbox" id="tblGroupByCat" class="check-input" />
-              <span>แยกหัวข้อจัดกลุ่มตามประเภทรางวัล (ยังคงรันลำดับต่อเนื่อง 1, 2, 3...)</span>
-            </label>
+          <div class="form-group full">
+            <label class="form-label" for="tblGroupMode">รูปแบบการจัดกลุ่มในตารางพิมพ์</label>
+            <select id="tblGroupMode" class="form-control">
+              <option value="none">ตารางต่อเนื่อง (เรียงตามลำดับระดับของรางวัล 1–10)</option>
+              <option value="level">แยกหัวข้อจัดกลุ่มตามระดับของรางวัล (ลำดับ 1–10)</option>
+              <option value="category">แยกหัวข้อจัดกลุ่มตามประเภทรางวัล (ภายในเรียงตามระดับ 1–10)</option>
+            </select>
+          </div>
+
+          <div class="form-group full" style="gap:8px;margin-top:2px;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;">
               <input type="checkbox" id="tblShowSummary" class="check-input" checked />
               <span>แสดงแถบสรุปจำนวนตามประเภทรางวัลด้านบนตาราง</span>
@@ -2021,11 +2049,163 @@
         // เชื่อมตรงฐานข้อมูลต้นแบบอัตโนมัติผ่าน Embedded Script (JSONP ไม่ติด CORS เปิดจาก file:// หรือเว็บใดก็ได้)
         SPREADSHEET_ID: '1x56yz11u9BearDRuAAcVW2-FXajaghZHE5bwKW6loPI',
         SHEET_NAME: 'Form Responses 1',
-        // (ไม่บังคับ) หากต้องการให้ดึงผ่าน Apps Script Web App แทน (เช่น ตั้งชีตเป็นส่วนตัว)
-        // สามารถวาง URL ที่นี่ หรือส่งผ่าน ?api=... ได้ทันที แต่หากปล่อยว่างระบบจะอ่านตรงจากชีตต้นแบบให้อัตโนมัติ
-        APPS_SCRIPT_URL: '',
+        // Web App URL ของ Google Apps Script ที่ Deploy ไว้แล้ว (หากมีปัญหาจะสลับไปอ่านชีตตรงให้อัตโนมัติ)
+        APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbx2j_f08kh39lC3dsFnLbv2nU8MvlB07Ev40FCXCWPI1nhvXNoUEndi8DkxhJj2tKjs/exec',
         AUTO_REFRESH_SEC: 30
       };
+
+      /* =====================================================================
+       * 1.5 AWARD LEVEL PRIORITY ORDERING (อ้างอิงจากคอลัมน์ "ระดับของรางวัล")
+       *   1. รางวัลครูดีศรีแม่ทะ
+       *   2. ระดับประเทศ
+       *   3. ระดับภาค/เขตตรวจราชการ
+       *   4. ระดับจังหวัด/กลุ่มจังหวัด
+       *   5. ระดับสำนักงานเขตพื้นที่การศึกษา/หน่วยงานต้นสังกัด
+       *   6. ระดับอำเภอ (รองรับทั้ง "ระดับอำเภอ" และ "ระดับระดับอำเภอ")
+       *   7. กลุ่มเครือข่ายสถานศึกษา (รองรับ "ลำดับกลุ่มเครือข่ายสถานศึกษา" / "ระดับกลุ่มเครือข่ายสถานศึกษา")
+       *   8. ยกย่องเชิดชูเกียรติการมีวิทยฐานะชำนาญการ
+       *   9. ยกย่องเชิดชูเกียรติเลื่อนเป็นวิทยฐานะชำนาญการพิเศษ (รองรับทั้ง เชิดชู/เชิอชู)
+       *  10. อื่นๆ นอกเหนือจากที่กล่าวมาทั้งหมด หรือไม่กำหนดระดับใดๆ
+       * ===================================================================== */
+      const AWARD_LEVEL_RULES = [
+        {
+          rank: 1,
+          label: '1. รางวัลครูดีศรีแม่ทะ',
+          color: '#B45309',
+          tint: '#FFFBEB',
+          border: '#FDE68A',
+          icon: '🏅',
+          test: s => /ครูดีศรีแม่ทะ/.test(s)
+        },
+        {
+          rank: 2,
+          label: '2. ระดับประเทศ',
+          color: '#1D4ED8',
+          tint: '#EFF6FF',
+          border: '#BFDBFE',
+          icon: '🇹🇭',
+          test: s => /ระดับประเทศ|^ประเทศ$/.test(s)
+        },
+        {
+          rank: 3,
+          label: '3. ระดับภาค/เขตตรวจราชการ',
+          color: '#6D28D9',
+          tint: '#F5F3FF',
+          border: '#DDD6FE',
+          icon: '🗺️',
+          test: s => /ระดับภาค|เขตตรวจราชการ/.test(s)
+        },
+        {
+          rank: 4,
+          label: '4. ระดับจังหวัด/กลุ่มจังหวัด',
+          color: '#047857',
+          tint: '#ECFDF5',
+          border: '#A7F3D0',
+          icon: '🏛️',
+          test: s => /ระดับจังหวัด|กลุ่มจังหวัด|^จังหวัด$/.test(s)
+        },
+        {
+          rank: 5,
+          label: '5. ระดับสำนักงานเขตพื้นที่การศึกษา/หน่วยงานต้นสังกัด',
+          color: '#0369A1',
+          tint: '#F0F9FF',
+          border: '#BAE6FD',
+          icon: '🏢',
+          test: s => /สำนักงานเขตพื้นที่|เขตพื้นที่การศึกษา|หน่วยงานต้นสังกัด|ต้นสังกัด/.test(s)
+        },
+        {
+          rank: 6,
+          label: '6. ระดับอำเภอ',
+          color: '#0F766E',
+          tint: '#F0FDFA',
+          border: '#99F6E4',
+          icon: '📍',
+          test: s => /อำเภอ/.test(s)
+        },
+        {
+          rank: 7,
+          label: '7. กลุ่มเครือข่ายสถานศึกษา',
+          color: '#4338CA',
+          tint: '#EEF2FF',
+          border: '#C7D2FE',
+          icon: '🏫',
+          test: s => /กลุ่มเครือข่าย|เครือข่ายสถานศึกษา/.test(s)
+        },
+        {
+          // ตรวจสอบ "ชำนาญการพิเศษ" ก่อน "ชำนาญการ" เสมอ เพื่อไม่ให้ปะปนกับลำดับที่ 8
+          rank: 9,
+          label: '9. ยกย่องเชิดชูเกียรติเลื่อนเป็นวิทยฐานะชำนาญการพิเศษ',
+          color: '#9D174D',
+          tint: '#FDF2F8',
+          border: '#FBCFE8',
+          icon: '🌟',
+          test: s => /ชำนาญการพิเศษ/.test(s)
+        },
+        {
+          rank: 8,
+          label: '8. ยกย่องเชิดชูเกียรติการมีวิทยฐานะชำนาญการ',
+          color: '#C2410C',
+          tint: '#FFF7ED',
+          border: '#FED7AA',
+          icon: '⭐',
+          test: s => /ชำนาญการ/.test(s) && !/ชำนาญการพิเศษ/.test(s)
+        }
+      ];
+
+      function normalizeAwardLevelText(str) {
+        return String(str || '')
+          .replace(/[\u200B\u00A0]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      function getAwardLevelMeta(levelStr) {
+        const norm = normalizeAwardLevelText(levelStr);
+        if (!norm) {
+          return {
+            rank: 10,
+            subRank: 1,
+            label: '10. อื่นๆ / ไม่กำหนดระดับ',
+            color: '#475569',
+            tint: '#F8FAFC',
+            border: '#CBD5E1',
+            icon: '📄'
+          };
+        }
+
+        for (const rule of AWARD_LEVEL_RULES) {
+          if (rule.test(norm)) {
+            return {
+              rank: rule.rank,
+              subRank: 0,
+              label: rule.label,
+              color: rule.color,
+              tint: rule.tint,
+              border: rule.border,
+              icon: rule.icon
+            };
+          }
+        }
+
+        return {
+          rank: 10,
+          subRank: 0,
+          label: '10. อื่นๆ / ไม่กำหนดระดับ',
+          color: '#475569',
+          tint: '#F8FAFC',
+          border: '#CBD5E1',
+          icon: '📌'
+        };
+      }
+
+      function compareAwardLevelStrings(a, b) {
+        const ma = getAwardLevelMeta(a);
+        const mb = getAwardLevelMeta(b);
+        if (ma.rank !== mb.rank) return ma.rank - mb.rank;
+        if (ma.subRank !== mb.subRank) return ma.subRank - mb.subRank;
+        return String(a || '').localeCompare(String(b || ''), 'th');
+      }
 
       /* =====================================================================
        * 2. DYNAMIC CATEGORY COLOR & SYMBOL CODING (NO HARDCODING)
@@ -2108,46 +2288,95 @@
        * 3. SAMPLE PREVIEW DATA (Optional Preview Only When Live Sheet Has 0 Rows)
        * ===================================================================== */
       function createPreviewSampleRows() {
+        // จงใจใส่ข้อมูลตัวอย่างคละลำดับครบทั้ง 10 กลุ่ม เพื่อทดสอบให้เห็นว่าระบบจัดเรียง 1 → 10 อัตโนมัติ
         return [
           {
-            awardType: 'ครูผู้สอนดีเด่น',
-            awardLevel: 'ระดับเขตพื้นที่การศึกษา',
+            awardType: 'รางวัลเกียรติคุณพิเศษ',
+            awardLevel: '',
+            school: 'โรงเรียนบ้านดอนไฟ',
+            schoolExtra: '',
+            certificateName: 'นายพิเชษฐ์ ใจดี — ตัวอย่างไม่กำหนดระดับ (ต้องอยู่ลำดับสุดท้าย)',
+            note: 'ไม่ได้ระบุระดับรางวัล'
+          },
+          {
+            awardType: 'ยกย่องเชิดชูเกียรติวิทยฐานะ',
+            awardLevel: 'ยกย่องเชิอชูเกียรติเลื่อนเป็นวิทยฐานะชำนาญการพิเศษ',
             school: 'โรงเรียนบ้านนากว้าง',
             schoolExtra: '',
-            certificateName: 'นางสาวกมลชนก รัตนศิริ — รางวัลครูผู้สอนยอดเยี่ยม กลุ่มสาระการเรียนรู้ภาษาไทย',
+            certificateName: 'นางวรรณา ศรีวิไล — ครูวิทยฐานะชำนาญการพิเศษ (ต้องอยู่ลำดับกลุ่มที่ 9)',
+            note: ''
+          },
+          {
+            awardType: 'สถานศึกษาส่งเสริมคุณธรรมจริยธรรม',
+            awardLevel: 'อื่นๆ',
+            school: 'โรงเรียนวัดศรีสว่าง',
+            schoolExtra: '',
+            certificateName: 'โรงเรียนวัดศรีสว่าง — รางวัลระดับอื่นๆ (ต้องอยู่ลำดับกลุ่มที่ 10)',
+            note: 'นอกเหนือจาก 9 ลำดับหลัก'
+          },
+          {
+            awardType: 'ครูผู้สอนดีเด่น',
+            awardLevel: 'ระดับระดับอำเภอ',
+            school: 'โรงเรียนบ้านป่าตัน',
+            schoolExtra: '',
+            certificateName: 'นางสาวณัฐพร อินทร์แก้ว — ครูผู้สอนดีเด่นระดับอำเภอ (ต้องอยู่ลำดับกลุ่มที่ 6)',
+            note: ''
+          },
+          {
+            awardType: 'รางวัลเชิดชูเกียรติวันครู',
+            awardLevel: 'รางวัลครูดีศรีแม่ทะ',
+            school: 'โรงเรียนบ้านนากว้าง',
+            schoolExtra: '',
+            certificateName: 'นางสาวกมลชนก รัตนศิริ — รางวัลครูดีศรีแม่ทะ ประจำปี 2570 (ต้องอยู่ลำดับที่ 1)',
             note: 'รับเกียรติบัตรช่วงเช้า'
           },
           {
+            awardType: 'ยกย่องเชิดชูเกียรติวิทยฐานะ',
+            awardLevel: 'ยกย่องเชิดชูเกียรติการมีวิทยฐานะชำนาญการ',
+            school: 'โรงเรียนชุมชนบ้านโคกสะอาด',
+            schoolExtra: '',
+            certificateName: 'นายธนากร แสงทอง — ครูวิทยฐานะชำนาญการ (ต้องอยู่ลำดับกลุ่มที่ 8)',
+            note: ''
+          },
+          {
+            awardType: 'นวัตกรรมและสื่อการสอนสร้างสรรค์',
+            awardLevel: 'ระดับสำนักงานเขตพื้นที่การศึกษา/หน่วยงานต้นสังกัด',
+            school: 'อื่นๆ',
+            schoolExtra: 'ศูนย์พัฒนาเด็กเล็กองค์การบริหารส่วนตำบลนากว้าง',
+            certificateName: 'นางสาวปิยะธิดา แก้วมณี — สื่อการเรียนรู้บูรณาการปฐมวัย (ต้องอยู่ลำดับกลุ่มที่ 5)',
+            note: 'ส่งมอบผ่านตัวแทนหน่วยงาน'
+          },
+          {
+            awardType: 'ครูผู้สอนดีเด่น',
+            awardLevel: 'ลำดับกลุ่มเครือข่ายสถานศึกษา',
+            school: 'โรงเรียนบ้านแม่ทะ',
+            schoolExtra: '',
+            certificateName: 'นายอนุชา พรหมมา — ครูดีเด่นกลุ่มเครือข่ายสถานศึกษา (ต้องอยู่ลำดับกลุ่มที่ 7)',
+            note: ''
+          },
+          {
             awardType: 'ผู้บริหารสถานศึกษาดีเด่น',
-            awardLevel: 'ระดับจังหวัด',
+            awardLevel: 'ระดับจังหวัด/กลุ่มจังหวัด',
             school: 'โรงเรียนบ้านนากว้าง',
             schoolExtra: '',
-            certificateName: 'นายสมเกียรติ วัฒนไพบูลย์ — รางวัลผู้บริหารสถานศึกษาต้นแบบการบริหารจัดการคุณภาพ',
+            certificateName: 'นายสมเกียรติ วัฒนไพบูลย์ — ผู้บริหารสถานศึกษาต้นแบบ (ต้องอยู่ลำดับกลุ่มที่ 4)',
+            note: ''
+          },
+          {
+            awardType: 'นวัตกรรมและสื่อการสอนสร้างสรรค์',
+            awardLevel: 'ระดับภาค/เขตตรวจราชการ',
+            school: 'โรงเรียนบ้านหัวเสือ',
+            schoolExtra: '',
+            certificateName: 'นางสาวจิราภรณ์ สุขสม — นวัตกรรมการเรียนรู้เชิงรุก (ต้องอยู่ลำดับกลุ่มที่ 3)',
             note: ''
           },
           {
             awardType: 'รางวัลหนึ่งแสนครูดี / คุรุสดุดี',
-            awardLevel: 'ระดับชาติ',
+            awardLevel: 'ระดับประเทศ',
             school: 'โรงเรียนชุมชนบ้านโคกสะอาด',
             schoolExtra: '',
-            certificateName: 'นางสุภาพร จันทร์เพ็ญ — ผู้ประกอบวิชาชีพทางการศึกษาผู้มีจรรยาบรรณดีเด่น',
+            certificateName: 'นางสุภาพร จันทร์เพ็ญ — ผู้ประกอบวิชาชีพทางการศึกษาดีเด่น (ต้องอยู่ลำดับกลุ่มที่ 2)',
             note: 'พร้อมเข็มเชิดชูเกียรติ'
-          },
-          {
-            awardType: 'นวัตกรรมและสื่อการสอนสร้างสรรค์',
-            awardLevel: 'ระดับภาค',
-            school: 'อื่นๆ',
-            schoolExtra: 'ศูนย์พัฒนาเด็กเล็กองค์การบริหารส่วนตำบลนากว้าง',
-            certificateName: 'นางสาวปิยะธิดา แก้วมณี — สื่อการเรียนรู้บูรณาการปฐมวัยเชิงรุก',
-            note: 'ส่งมอบผ่านตัวแทนหน่วยงาน'
-          },
-          {
-            awardType: 'สถานศึกษาส่งเสริมคุณธรรมจริยธรรม',
-            awardLevel: 'ระดับจังหวัด',
-            school: 'โรงเรียนวัดศรีสว่าง',
-            schoolExtra: 'ศูนย์เครือข่ายพัฒนาคุณภาพการศึกษาที่ 2',
-            certificateName: 'โรงเรียนวัดศรีสว่าง — สถานศึกษาวิถีพุทธชั้นนำ ประจำปีการศึกษา 2569',
-            note: ''
           }
         ];
       }
@@ -2410,8 +2639,8 @@
       }
 
       function processRows(rawRows) {
-        const cleaned = [];
-        let seq = 0;
+        const staged = [];
+        let origIdx = 0;
 
         for (const item of (rawRows || [])) {
           const awardType = String(item.awardType || '').trim();
@@ -2425,14 +2654,18 @@
             continue;
           }
 
-          seq++;
+          origIdx++;
           const schoolInfo = resolveSchoolDisplay(school, schoolExtra);
-          const selKey = `${seq}::${awardType}|${awardLevel}|${schoolInfo.full}|${certificateName}`;
+          const levelMeta = getAwardLevelMeta(awardLevel);
 
-          cleaned.push({
-            seq,
+          staged.push({
+            _origIdx: origIdx,
             awardType,
             awardLevel,
+            levelRank: levelMeta.rank,
+            levelSubRank: levelMeta.subRank,
+            levelGroupLabel: levelMeta.label,
+            levelMeta,
             school,
             schoolExtra,
             schoolDisplay: schoolInfo.full,
@@ -2440,10 +2673,24 @@
             schoolSub: schoolInfo.sub,
             schoolOtherMissing: schoolInfo.isOtherMissing,
             certificateName,
-            note,
-            selKey
+            note
           });
         }
+
+        // เรียงลำดับการแสดงผลอ้างอิงจาก "ระดับของรางวัล" ลำดับ 1 → 9 → อื่นๆ / ไม่กำหนดระดับ
+        // (ภายในระดับเดียวกันคงลำดับเดิมจากชีตอย่างมีเสถียรภาพ)
+        staged.sort((a, b) => {
+          if (a.levelRank !== b.levelRank) return a.levelRank - b.levelRank;
+          if (a.levelSubRank !== b.levelSubRank) return a.levelSubRank - b.levelSubRank;
+          return a._origIdx - b._origIdx;
+        });
+
+        // รันเลขลำดับที่ 1, 2, 3... ใหม่หลังจัดเรียง
+        const cleaned = staged.map((row, idx) => {
+          const seq = idx + 1;
+          const selKey = `${seq}::${row.awardType}|${row.awardLevel}|${row.schoolDisplay}|${row.certificateName}`;
+          return Object.assign({}, row, { seq, selKey });
+        });
 
         state.rows = cleaned;
         state.categoryStyleMap = buildCategoryStyleMap(cleaned);
@@ -2582,7 +2829,8 @@
           .sort((a, b) => a.localeCompare(b, 'th'));
         const hasEmptyCat = state.rows.some(r => !r.awardType);
         const levels = Array.from(new Set(state.rows.map(r => r.awardLevel).filter(Boolean)))
-          .sort((a, b) => a.localeCompare(b, 'th'));
+          .sort(compareAwardLevelStrings);
+        const hasEmptyLevel = state.rows.some(r => !r.awardLevel);
         const schools = Array.from(new Set(state.rows.map(r => r.schoolDisplay).filter(Boolean)))
           .sort((a, b) => a.localeCompare(b, 'th'));
 
@@ -2595,17 +2843,21 @@
         catSel.value = validCats.includes(state.filters.category) ? state.filters.category : '';
         if (catSel.value !== state.filters.category) state.filters.category = '';
 
-        const fill = (id, defLabel, list, key) => {
-          const sel = $(id);
-          const opts = [`<option value="">${escapeHtml(defLabel)}</option>`];
-          list.forEach(v => opts.push(`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`));
-          sel.innerHTML = opts.join('');
-          sel.value = list.includes(state.filters[key]) ? state.filters[key] : '';
-          if (sel.value !== state.filters[key]) state.filters[key] = '';
-        };
+        const lvlSel = $('filterLevel');
+        const lvlOpts = ['<option value="">ทุกระดับของรางวัล (เรียงตามลำดับ 1–10)</option>'];
+        levels.forEach(v => lvlOpts.push(`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`));
+        if (hasEmptyLevel) lvlOpts.push('<option value="__EMPTY__">ไม่กำหนดระดับ</option>');
+        lvlSel.innerHTML = lvlOpts.join('');
+        const validLvls = hasEmptyLevel ? [...levels, '__EMPTY__'] : levels;
+        lvlSel.value = validLvls.includes(state.filters.level) ? state.filters.level : '';
+        if (lvlSel.value !== state.filters.level) state.filters.level = '';
 
-        fill('filterLevel', 'ทุกระดับของรางวัล', levels, 'level');
-        fill('filterSchool', 'ทุกโรงเรียน / หน่วยงาน', schools, 'school');
+        const schSel = $('filterSchool');
+        const schOpts = ['<option value="">ทุกโรงเรียน / หน่วยงาน</option>'];
+        schools.forEach(v => schOpts.push(`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`));
+        schSel.innerHTML = schOpts.join('');
+        schSel.value = schools.includes(state.filters.school) ? state.filters.school : '';
+        if (schSel.value !== state.filters.school) state.filters.school = '';
       }
 
       function applyFiltersAndRender() {
@@ -2614,7 +2866,7 @@
 
         const filtered = state.rows.filter(r => {
           if (f.category && (r.awardType || '__EMPTY__') !== f.category) return false;
-          if (f.level && r.awardLevel !== f.level) return false;
+          if (f.level && (r.awardLevel || '__EMPTY__') !== f.level) return false;
           if (f.school && r.schoolDisplay !== f.school) return false;
 
           if (q) {
@@ -2806,7 +3058,9 @@
 
         if (state.viewMode === 'table') {
           container.innerHTML = renderTableHtml(pageRows);
-        } else if (state.viewMode === 'grouped') {
+        } else if (state.viewMode === 'grouped-level') {
+          container.innerHTML = renderGroupedByLevelHtml(pageRows);
+        } else if (state.viewMode === 'grouped-category') {
           container.innerHTML = renderGroupedHtml(pageRows);
         } else {
           container.innerHTML = renderCardsHtml(pageRows);
@@ -2847,8 +3101,8 @@
                 <span class="cat-label">${escapeHtml(catDisplay)}</span>
               </span>
             </td>
-            <td style="width:145px;">
-              ${row.awardLevel ? `<span class="level-pill">${escapeHtml(row.awardLevel)}</span>` : '<span style="color:var(--text-muted);">—</span>'}
+            <td style="min-width:175px;max-width:230px;">
+              ${row.awardLevel ? `<span class="level-pill">${escapeHtml(row.awardLevel)}</span>` : '<span style="color:var(--text-muted);font-size:0.84rem;">— ไม่กำหนดระดับ —</span>'}
             </td>
             <td style="min-width:195px;max-width:260px;">
               ${row.schoolPrimary
@@ -2888,6 +3142,32 @@
               </tbody>
             </table>
           </div>`;
+      }
+
+      function renderGroupedByLevelHtml(rows) {
+        const groups = new Map();
+        for (const r of rows) {
+          const k = r.levelGroupLabel || '10. อื่นๆ / ไม่กำหนดระดับ';
+          if (!groups.has(k)) groups.set(k, { meta: r.levelMeta, items: [] });
+          groups.get(k).items.push(r);
+        }
+
+        return Array.from(groups.entries()).map(([groupTitle, entry]) => {
+          const m = entry.meta || getAwardLevelMeta('');
+          return `
+            <div class="grouped-section">
+              <div class="grouped-header" style="--cat-tint:${m.tint};--cat-accent:${m.color};--cat-text:${m.color};--cat-border:${m.border};">
+                <div class="grouped-title">
+                  <span>${m.icon}</span>
+                  <span>${escapeHtml(groupTitle)}</span>
+                </div>
+                <span class="cat-pill" style="--cat-badge-bg:#FFFFFF;--cat-text:${m.color};--cat-border:${m.border};">
+                  ${entry.items.length} รายการ
+                </span>
+              </div>
+              ${renderTableHtml(entry.items)}
+            </div>`;
+        }).join('');
       }
 
       function renderGroupedHtml(rows) {
@@ -3041,7 +3321,7 @@
 
         const title = $('tblPrintTitle').value.trim() || 'บัญชีรายชื่อเกียรติบัตร งานวันครู ประจำปี 2570';
         const orient = $('tblOrientSelect').value;
-        const groupByCat = $('tblGroupByCat').checked;
+        const groupMode = $('tblGroupMode').value;
         const showSummary = $('tblShowSummary').checked;
         const showSignCol = $('tblShowSignCol').checked;
 
@@ -3069,16 +3349,32 @@
         const buildRow = (r, seqNum) => `
           <tr>
             <td style="text-align:center;width:46px;font-weight:700;">${seqNum}</td>
-            <td style="width:17%;">${escapeHtml(r.awardType || '—')}</td>
-            <td style="width:12%;">${escapeHtml(r.awardLevel || '—')}</td>
-            <td style="width:20%;">${escapeHtml(r.schoolDisplay || '—')}</td>
+            <td style="width:16%;">${escapeHtml(r.awardType || '—')}</td>
+            <td style="width:16%;">${escapeHtml(r.awardLevel || '—')}</td>
+            <td style="width:18%;">${escapeHtml(r.schoolDisplay || '—')}</td>
             <td>${escapeHtml(r.certificateName || '—')}</td>
-            <td style="width:13%;">${escapeHtml(r.note || '')}</td>
-            ${showSignCol ? '<td style="width:14%;height:26px;"></td>' : ''}
+            <td style="width:12%;">${escapeHtml(r.note || '')}</td>
+            ${showSignCol ? '<td style="width:13%;height:26px;"></td>' : ''}
           </tr>`;
 
         let tbodyHtml = '';
-        if (groupByCat) {
+        if (groupMode === 'level') {
+          const groups = new Map();
+          for (const r of rows) {
+            const k = r.levelGroupLabel || '10. อื่นๆ / ไม่กำหนดระดับ';
+            if (!groups.has(k)) groups.set(k, { meta: r.levelMeta, list: [] });
+            groups.get(k).list.push(r);
+          }
+          let seqNum = 0;
+          for (const [lvlLabel, entry] of groups.entries()) {
+            const m = entry.meta || getAwardLevelMeta('');
+            tbodyHtml += `<tr class="reg-group-row" style="--cat-tint:${m.tint};--cat-accent:${m.color};--cat-text:${m.color};"><td colspan="${colSpan}">${m.icon} ระดับของรางวัล: ${escapeHtml(lvlLabel)} (${entry.list.length} รายการ)</td></tr>`;
+            for (const r of entry.list) {
+              seqNum++;
+              tbodyHtml += buildRow(r, seqNum);
+            }
+          }
+        } else if (groupMode === 'category') {
           const groups = new Map();
           for (const r of rows) {
             const k = r.awardType || 'ไม่ระบุประเภทรางวัล';
